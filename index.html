@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON to Excel Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f2f5;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #1a73e8;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .info-box {
+            background-color: #e8f0fe;
+            border-left: 4px solid #1a73e8;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 250px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin: 10px 0;
+            resize: vertical;
+            background-color: #fafafa;
+        }
+        
+        textarea:focus {
+            border-color: #1a73e8;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(26,115,232,0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            min-width: 140px;
+            transition: all 0.3s ease;
+        }
+        
+        #convertBtn {
+            background-color: #1a73e8;
+            color: white;
+        }
+        
+        #convertBtn:hover {
+            background-color: #1557b0;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(26,115,232,0.3);
+        }
+        
+        #downloadBtn {
+            background-color: #34a853;
+            color: white;
+        }
+        
+        #downloadBtn:hover:not(:disabled) {
+            background-color: #2d8e46;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(52,168,83,0.3);
+        }
+        
+        #downloadBtn:disabled {
+            background-color: #a0a0a0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        #clearBtn {
+            background-color: #ea4335;
+            color: white;
+        }
+        
+        #clearBtn:hover {
+            background-color: #d33426;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(234,67,53,0.3);
+        }
+        
+        #loadSampleBtn {
+            background-color: #f9ab00;
+            color: white;
+        }
+        
+        #loadSampleBtn:hover {
+            background-color: #f57c00;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(249,171,0,0.3);
+        }
+        
+        .filename-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        
+        .filename-input:focus {
+            border-color: #1a73e8;
+            outline: none;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #444;
+            display: block;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .status-box {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        
+        .error {
+            background-color: #fce8e8;
+            color: #d93025;
+            border-left: 4px solid #d93025;
+        }
+        
+        .success {
+            background-color: #e6f4ea;
+            color: #1e8e3e;
+            border-left: 4px solid #1e8e3e;
+        }
+        
+        .preview-table {
+            margin-top: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        th {
+            background-color: #1a73e8;
+            color: white;
+            padding: 10px;
+            position: sticky;
+            top: 0;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e0e0e0;
+            white-space: nowrap;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f5f5f5;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 14px;
+            color: #444;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 JSON to Excel Converter</h1>
+        
+        <div class="info-box">
+            <strong>📋 Your Data Format:</strong>
+            <p style="margin: 10px 0 0 0; font-family: monospace; font-size: 12px;">
+                {"partnerCode":"SLY","hlfLoanId":"xyz","repaymentId":"xyx","closureType":"ggg","repaymentType":"gg",
+                "excessAmount":null,"hlfamountReceived":345,"hlfPrincipalPaid":234,"hlfInterestPaid":2,
+                "hlfLateInterestPaid":0,"hlfLatePenaltyPaid":0,"hlftotalProcessfee":555,
+                "hlftotalProcessColleted":0,"hlfIIncomeRecivable":0,"hlfInterestWaiver":0,
+                "loanStatus":"CLOSED","paymentDate":"06-JUL-2025 16:33:07"}
+            </p>
+        </div>
+        
+        <label for="jsonInput">📝 Paste your JSON data below:</label>
+        <textarea id="jsonInput" placeholder='Paste your JSON here... For multiple records, use an array like: [{...}, {...}]'></textarea>
+        
+        <label for="filename">📁 Excel filename:</label>
+        <input type="text" id="filename" class="filename-input" value="loan-repayment-data.xlsx">
+        
+        <div class="button-group">
+            <button id="loadSampleBtn">📋 Load Sample Data</button>
+            <button id="convertBtn">🔄 Convert to Excel</button>
+            <button id="downloadBtn" disabled>📥 Download Excel</button>
+            <button id="clearBtn">🗑️ Clear All</button>
+        </div>
+        
+        <div id="statusMessage" class="status-box hidden"></div>
+        
+        <div id="stats" class="stats hidden">
+            <span id="recordCount">Records: 0</span>
+            <span id="fieldCount">Fields: 0</span>
+        </div>
+        
+        <div id="preview" class="preview-table hidden">
+            <table id="previewTable">
+                <thead id="tableHeader"></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Include SheetJS library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <script>
+        let currentWorkbook = null;
+        let currentData = null;
+        
+        // Your sample data
+        const sampleData = {
+            "partnerCode": "SLY",
+            "hlfLoanId": "xyz",
+            "repaymentId": "xyx",
+            "closureType": "ggg",
+            "repaymentType": "gg",
+            "excessAmount": null,
+            "hlfamountReceived": 345,
+            "hlfPrincipalPaid": 234,
+            "hlfInterestPaid": 2,
+            "hlfLateInterestPaid": 0,
+            "hlfLatePenaltyPaid": 0,
+            "hlftotalProcessfee": 555,
+            "hlftotalProcessColleted": 0,
+            "hlfIIncomeRecivable": 0,
+            "hlfInterestWaiver": 0,
+            "loanStatus": "CLOSED",
+            "paymentDate": "06-JUL-2025 16:33:07"
+        };
+        
+        // Sample with multiple records
+        const multipleSampleData = [
+            {
+                "partnerCode": "SLY",
+                "hlfLoanId": "xyz-001",
+                "repaymentId": "R1001",
+                "closureType": "FULL",
+                "repaymentType": "CASH",
+                "excessAmount": null,
+                "hlfamountReceived": 345,
+                "hlfPrincipalPaid": 234,
+                "hlfInterestPaid": 2,
+                "hlfLateInterestPaid": 0,
+                "hlfLatePenaltyPaid": 0,
+                "hlftotalProcessfee": 555,
+                "hlftotalProcessColleted": 0,
+                "hlfIIncomeRecivable": 0,
+                "hlfInterestWaiver": 0,
+                "loanStatus": "CLOSED",
+                "paymentDate": "06-JUL-2025 16:33:07"
+            },
+            {
+                "partnerCode": "SLY",
+                "hlfLoanId": "xyz-002",
+                "repaymentId": "R1002",
+                "closureType": "PARTIAL",
+                "repaymentType": "ONLINE",
+                "excessAmount": 50.00,
+                "hlfamountReceived": 500,
+                "hlfPrincipalPaid": 400,
+                "hlfInterestPaid": 45,
+                "hlfLateInterestPaid": 5,
+                "hlfLatePenaltyPaid": 0,
+                "hlftotalProcessfee": 600,
+                "hlftotalProcessColleted": 600,
+                "hlfIIncomeRecivable": 25.50,
+                "hlfInterestWaiver": 10.00,
+                "loanStatus": "ACTIVE",
+                "paymentDate": "07-JUL-2025 10:15:22"
+            },
+            {
+                "partnerCode": "SLY",
+                "hlfLoanId": "xyz-003",
+                "repaymentId": "R1003",
+                "closureType": "FULL",
+                "repaymentType": "CHEQUE",
+                "excessAmount": null,
+                "hlfamountReceived": 1000,
+                "hlfPrincipalPaid": 800,
+                "hlfInterestPaid": 120,
+                "hlfLateInterestPaid": 15,
+                "hlfLatePenaltyPaid": 10,
+                "hlftotalProcessfee": 750,
+                "hlftotalProcessColleted": 750,
+                "hlfIIncomeRecivable": 0,
+                "hlfInterestWaiver": 0,
+                "loanStatus": "CLOSED",
+                "paymentDate": "08-JUL-2025 14:45:30"
+            }
+        ];
+        
+        document.getElementById('loadSampleBtn').addEventListener('click', function() {
+            // Load multiple sample records
+            document.getElementById('jsonInput').value = JSON.stringify(multipleSampleData, null, 2);
+            document.getElementById('statusMessage').classList.add('hidden');
+        });
+        
+        document.getElementById('convertBtn').addEventListener('click', function() {
+            const jsonInput = document.getElementById('jsonInput').value.trim();
+            const statusDiv = document.getElementById('statusMessage');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const statsDiv = document.getElementById('stats');
+            const previewDiv = document.getElementById('preview');
+            
+            // Clear previous
+            statusDiv.classList.add('hidden');
+            
+            if (!jsonInput) {
+                showStatus('Please enter JSON data', 'error');
+                return;
+            }
+            
+            try {
+                // Parse JSON
+                let jsonData = JSON.parse(jsonInput);
+                
+                // Convert single object to array
+                const wasArray = Array.isArray(jsonData);
+                if (!wasArray) {
+                    jsonData = [jsonData];
+                }
+                
+                // Validate
+                if (jsonData.length === 0) {
+                    showStatus('JSON data cannot be empty', 'error');
+                    return;
+                }
+                
+                // Store current data
+                currentData = jsonData;
+                
+                // Create worksheet
+                const worksheet = XLSX.utils.json_to_sheet(jsonData);
+                
+                // Create workbook
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'Loan Repayments');
+                
+                // Store workbook
+                currentWorkbook = workbook;
+                
+                // Enable download button
+                downloadBtn.disabled = false;
+                
+                // Show stats
+                document.getElementById('recordCount').textContent = `Records: ${jsonData.length}`;
+                document.getElementById('fieldCount').textContent = `Fields: ${Object.keys(jsonData[0]).length}`;
+                statsDiv.classList.remove('hidden');
+                
+                // Show preview
+                showPreview(jsonData);
+                previewDiv.classList.remove('hidden');
+                
+                showStatus(`✅ Successfully converted ${jsonData.length} record(s) to Excel format!`, 'success');
+                
+            } catch (error) {
+                showStatus('❌ Invalid JSON format: ' + error.message, 'error');
+            }
+        });
+        
+        document.getElementById('downloadBtn').addEventListener('click', function() {
+            if (!currentWorkbook) {
+                showStatus('No data to download. Please convert JSON first.', 'error');
+                return;
+            }
+            
+            let filename = document.getElementById('filename').value.trim();
+            
+            // Add .xlsx extension if not present
+            if (!filename.toLowerCase().endsWith('.xlsx')) {
+                filename += '.xlsx';
+            }
+            
+            try {
+                XLSX.writeFile(currentWorkbook, filename);
+                showStatus('✅ File downloaded successfully!', 'success');
+            } catch (error) {
+                showStatus('❌ Error downloading file: ' + error.message, 'error');
+            }
+        });
+        
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            document.getElementById('jsonInput').value = '';
+            document.getElementById('filename').value = 'loan-repayment-data.xlsx';
+            document.getElementById('statusMessage').classList.add('hidden');
+            document.getElementById('stats').classList.add('hidden');
+            document.getElementById('preview').classList.add('hidden');
+            document.getElementById('downloadBtn').disabled = true;
+            currentWorkbook = null;
+            currentData = null;
+        });
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = 'status-box ' + type;
+            statusDiv.classList.remove('hidden');
+        }
+        
+        function showPreview(data) {
+            if (!data || data.length === 0) return;
+            
+            const headers = Object.keys(data[0]);
+            const thead = document.getElementById('tableHeader');
+            const tbody = document.getElementById('tableBody');
+            
+            // Create header
+            let headerHtml = '<tr>';
+            headers.forEach(header => {
+                headerHtml += `<th>${header}</th>`;
+            });
+            headerHtml += '</tr>';
+            thead.innerHTML = headerHtml;
+            
+            // Create body (show max 10 rows for preview)
+            let bodyHtml = '';
+            const previewRows = data.slice(0, 10);
+            previewRows.forEach(row => {
+                bodyHtml += '<tr>';
+                headers.forEach(header => {
+                    let value = row[header];
+                    if (value === null) value = 'null';
+                    else if (typeof value === 'object') value = JSON.stringify(value);
+                    bodyHtml += `<td>${value}</td>`;
+                });
+                bodyHtml += '</tr>';
+            });
+            
+            // Show message if more rows
+            if (data.length > 10) {
+                bodyHtml += `<tr><td colspan="${headers.length}" style="text-align: center; font-style: italic; background-color: #f5f5f5;">... and ${data.length - 10} more rows</td></tr>`;
+            }
+            
+            tbody.innerHTML = bodyHtml;
+        }
+        
+        // Load single sample data on page load
+        window.addEventListener('load', function() {
+            // Optionally load sample data on start (comment out if not wanted)
+            // document.getElementById('jsonInput').value = JSON.stringify(sampleData, null, 2);
+        });
+    </script>
+</body>
+</html>
